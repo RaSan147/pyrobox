@@ -1,3 +1,11 @@
+# Version 0.10.1
+  ## Security
+  * **Fixed (Medium, CVSS 6.5): per-user path ACL (`allowed_paths`) not enforced on file download and video endpoints** (CWE-862). `default_get`, `send_video_data`, and `send_video_page` served files without checking `User.is_path_allowed(url_path)`, allowing an authenticated path-restricted user with `DOWNLOAD` permission to read files outside their allowed subtrees. Affects **pyrobox <= 0.10.0**; fixed in **0.10.1**.
+  * All three handlers now enforce `user.is_path_allowed(url_path)` and return `404 File not found` for disallowed paths, matching sibling endpoints.
+  * Added unit tests in `dev_src/tests/test_download_path_acl.py`.
+  * Reported by Peter Wilfahrt ([@p-w](https://github.com/p-w)).
+
+
 # Version 0.10.0
   ## Security
   * **Fixed (Critical, CVSS 9.8): arbitrary file write via the upload endpoint** (CWE-22 / CWE-73, [GHSA-m52r-v5v5-69wx](https://github.com/RaSan147/pyrobox/security/advisories/GHSA-m52r-v5v5-69wx), CVE pending). `POST /?upload` joined the client-supplied filename onto the served directory and only blacklisted `../`, so an absolute filename could write outside the served directory (with a default setup, anyone who knew the default upload password). Affects **pyrobox <= 0.9.9**; fixed in **0.10.0**. Upload paths are now resolved and verified to stay under the served directory, with extra ACL checks.
