@@ -809,8 +809,11 @@ def send_video_data(self: SH, *args, **kwargs):
 	if not user:  # guest or not will be handled in Authentication
 		return self.redirect("?login")
 
-	os_path = kwargs.get('path', '')
 	url_path = kwargs.get('url_path', '')
+	if not user.is_path_allowed(url_path):
+		return self.send_error(code=HTTPStatus.NOT_FOUND, message="File not found", cookie=cookie)
+
+	os_path = kwargs.get('path', '')
 
 	vid_source = url_path
 
@@ -901,8 +904,11 @@ def send_video_page(self: SH, *args, **kwargs):
 	if not user:  # guest or not will be handled in Authentication
 		return self.redirect("?login")
 
-	os_path = kwargs.get('path', '')
 	url_path = kwargs.get('url_path', '')
+	if not user.is_path_allowed(url_path):
+		return self.send_error(code=HTTPStatus.NOT_FOUND, message="File not found", cookie=cookie)
+
+	os_path = kwargs.get('path', '')
 
 	# vid_source = url_path
 	content_type = self.guess_type(os_path)
@@ -1438,6 +1444,10 @@ def default_get(self: SH, filename=None, *args, **kwargs):
 
 	if not user:  # guest or not will be handled in Authentication
 		return self.redirect("?login")
+
+	url_path = kwargs.get('url_path', '')
+	if not user.is_path_allowed(url_path):
+		return self.send_error(code=HTTPStatus.NOT_FOUND, message="File not found", cookie=cookie)
 
 	os_path = kwargs.get('path', '')
 
